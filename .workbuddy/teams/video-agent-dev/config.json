@@ -1,0 +1,23 @@
+{
+  "name": "video-agent-dev",
+  "leadAgentId": "ef1eb3f297034cb9849640d16a0ab2af",
+  "workspacePath": "d:/wwwroot/vidoe-agent",
+  "createdAt": "2026-04-26T15:01:47.464Z",
+  "options": {
+    "workspacePath": "d:/wwwroot/vidoe-agent",
+    "isAutoTeam": false
+  },
+  "members": [
+    {
+      "memberId": "team-lead@video-agent-dev",
+      "name": "team-lead",
+      "role": "Team Lead - coordinates the team and interacts with the user"
+    },
+    {
+      "memberId": "architect@video-agent-dev",
+      "name": "architect",
+      "role": "搭建项目基础结构"
+    }
+  ],
+  "isAutoTeam": false
+}

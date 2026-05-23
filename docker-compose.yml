@@ -1,0 +1,135 @@
+version: '3.8'
+
+services:
+  # PostgreSQL数据库
+  postgres:
+    image: postgres:16-alpine
+    container_name: video-agent-postgres
+    environment:
+      POSTGRES_DB: video_agent
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - video-agent-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d video_agent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis缓存和队列
+  redis:
+    image: redis:7-alpine
+    container_name: video-agent-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - video-agent-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Celery Worker - 任务队列处理
+  celery-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: video-agent-celery
+    command: celery -A app.core.celery_app worker --loglevel=info
+    volumes:
+      - ./backend:/app
+      - ./scripts:/scripts
+      - video_temp:/tmp/video_agent
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://user:pass@postgres:5432/video_agent
+      - REDIS_URL=redis://redis:6379/0
+      - DEBUG=True
+    networks:
+      - video-agent-net
+    restart: unless-stopped
+
+  # FastAPI后端服务
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: video-agent-backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend:/app
+      - ./scripts:/scripts
+      - video_temp:/tmp/video_agent
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://user:pass@postgres:5432/video_agent
+      - REDIS_URL=redis://redis:6379/0
+      - DEBUG=True
+    networks:
+      - video-agent-net
+    restart: unless-stopped
+
+  # React前端
+  frontend:
+    image: node:20-alpine
+    container_name: video-agent-frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - node_modules:/app/node_modules
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    networks:
+      - video-agent-net
+    restart: unless-stopped
+
+  # Nginx反向代理
+  nginx:
+    image: nginx:alpine
+    container_name: video-agent-nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - video-agent-net
+    restart: unless-stopped
+
+networks:
+  video-agent-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  node_modules:
+  video_temp:

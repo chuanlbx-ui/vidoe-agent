@@ -1,0 +1,20 @@
+[
+  {
+    "id": "msg-1777216755475-n5sqf7",
+    "from": "team-lead",
+    "to": "@team",
+    "type": "broadcast",
+    "content": "开发任务已完成，请关闭并释放资源。",
+    "timestamp": "2026-04-26T15:19:15.475Z",
+    "read": true
+  },
+  {
+    "id": "shutdown-1777216768651",
+    "from": "team-lead",
+    "to": "backend-dev",
+    "type": "shutdown_request",
+    "content": "{\"type\":\"shutdown_request\",\"request_id\":\"shutdown-1777216768651\",\"reason\":\"开发任务完成，请关闭。\",\"from\":\"team-lead\",\"timestamp\":\"2026-04-26T15:19:28.651Z\"}",
+    "timestamp": "2026-04-26T15:19:28.651Z",
+    "read": true
+  }
+]
