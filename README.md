@@ -1,3 +1,5 @@
+
+
 # AI Video Agent - 智能口播视频生成系统
 
 ## 功能特性
@@ -111,7 +113,7 @@ cp .env.example .env
 # 编辑 .env 填入你的配置
 
 # 初始化数据库
-python scripts/init_db.py
+python ../scripts/init_db.py
 
 # 启动开发服务器
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
